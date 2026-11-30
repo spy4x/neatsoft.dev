@@ -41,18 +41,7 @@ script refuses anything else). It copies
 routes `neatsoft.dev` to it and redirects `www.neatsoft.dev` to it. There are no secrets and no
 env files.
 
-### Moving off the old site (once)
-
-Until this repository, neatsoft.dev was served by a container named `neatsoft-landing`, created
-by rostok from its generic `nginx` stack and an entry in the untracked
-`servers/cloud/config.json`. Both routers match the same hosts, so remove the old one first:
-
-1. Delete the `nginx` entry with `"deployAs": "neatsoft-landing"` from rostok's
-   `servers/cloud/config.json`, so a later rostok deploy does not bring it back.
-2. `ssh cloudlab 'docker rm -f neatsoft-landing'`
-3. `deno task deploy`
-4. `curl -sI https://www.neatsoft.dev/x` answers 301 to `https://neatsoft.dev/x`, and
-   `curl -s https://neatsoft.dev | grep 202300222R` finds the UEN.
+The move off the old `neatsoft-landing` container is finished: this repository serves the site.
 
 `site/anton.webp` is a crop of antonshubin.com's `static/img/photo-big.webp`, and `site/og.png`
 (the link preview) is drawn from it with the fonts in `site/fonts/`. From the repository root, with

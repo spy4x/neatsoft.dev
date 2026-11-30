@@ -84,7 +84,7 @@
     </script>
 
     <style>
-      /* Fonts and colours follow antonshubin.com (assets/styles.css), so both sites read as one person. */
+      /* Fonts follow antonshubin.com (assets/styles.css), so both sites read as one person. */
       @font-face {
         font-family: "Literata";
         font-weight: 600;
@@ -122,6 +122,9 @@
         descent-override: 27.18%;
         line-gap-override: 0%;
       }
+      /* House style: spy4x/preact-components docs/design-language.md. Colours copy the
+         antonshubin.com palette (assets/styles.css, @theme): the accent fills the Book button
+         only. Radii are the library's: 8px for a button, 12px for a card. */
       :root {
         --ink: #15120f;
         --paper: #25211d;
@@ -133,6 +136,8 @@
         --accent: #f97316;
         --accent-hover: #fb923c;
         --heading: "Literata", "Literata Fallback", serif;
+        --radius-primary: 8px;
+        --radius-card: 12px;
       }
       * {
         box-sizing: border-box;
@@ -155,11 +160,11 @@
         text-underline-offset: 3px;
       }
       a:hover {
-        text-decoration-color: var(--accent);
+        text-decoration-color: var(--parchment);
       }
       a:focus-visible {
-        outline: 2px solid var(--accent);
-        outline-offset: 3px;
+        outline: 2px solid var(--parchment);
+        outline-offset: 2px;
       }
       .eyebrow {
         margin: 0 0 12px;
@@ -195,9 +200,8 @@
       .hero img {
         width: 200px;
         height: 200px;
-        border-radius: 24px;
+        border-radius: var(--radius-card);
         object-fit: cover;
-        border: 1px solid var(--rule);
       }
       .lead {
         color: var(--graphite);
@@ -213,7 +217,7 @@
         align-items: center;
         min-height: 44px;
         padding: 10px 20px;
-        border-radius: 10px;
+        border-radius: var(--radius-primary);
         border: 1px solid var(--rule-strong);
         font-weight: 600;
         text-decoration: none;
@@ -234,7 +238,7 @@
       }
       .cards {
         display: grid;
-        grid-template-columns: repeat(2, 1fr);
+        grid-template-columns: repeat(3, 1fr);
         gap: 12px;
         margin: 0;
         padding: 0;
@@ -246,7 +250,7 @@
         padding: 18px 20px;
         background: var(--paper);
         border: 1px solid var(--rule);
-        border-radius: 14px;
+        border-radius: var(--radius-card);
         text-decoration: none;
         transition: border-color 0.15s, background 0.15s;
       }
@@ -260,9 +264,11 @@
       }
       .cards strong::after {
         content: " →" / "";
-        color: var(--accent);
       }
       .cards span {
+        display: block;
+        margin-top: 4px;
+        line-height: 1.5;
         color: var(--graphite);
         font-size: 0.93rem;
       }
@@ -270,7 +276,7 @@
         padding: 24px;
         background: var(--paper);
         border: 1px solid var(--rule);
-        border-radius: 14px;
+        border-radius: var(--radius-card);
       }
       dl {
         display: grid;
@@ -309,7 +315,6 @@
         .hero img {
           width: 128px;
           height: 128px;
-          border-radius: 20px;
         }
         .cards {
           grid-template-columns: 1fr;
@@ -349,7 +354,7 @@
             keys from day one.
           </p>
           <div class="actions">
-            <a class="button primary" href="https://antonshubin.com/contact-me" data-umami-event="book-call">Book a call</a>
+            <a class="button primary" href="https://antonshubin.com/book" data-umami-event="book-call">Book a free 30-minute call</a>
             <a class="button" href="mailto:anton@neatsoft.dev" data-umami-event="email">anton@neatsoft.dev</a>
           </div>
         </div>
@@ -374,12 +379,6 @@
             <a href="https://antonshubin.com/work">
               <strong>Past work</strong>
               <span>Projects I built for clients</span>
-            </a>
-          </li>
-          <li>
-            <a href="https://antonshubin.com/contact-me">
-              <strong>Contact</strong>
-              <span>Book a call, email or Telegram</span>
             </a>
           </li>
         </ul>

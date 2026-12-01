@@ -90,10 +90,73 @@ Deno.test("Organization JSON-LD matches the id and UEN antonshubin.com points at
   assertEquals(person?.["@id"], "https://antonshubin.com/#person")
 })
 
-Deno.test("sends offers, work and contact to antonshubin.com", () => {
-  for (const path of ["how-i-work", "catalog", "work", "contact-me"]) {
+Deno.test("sends offers, work and booking to antonshubin.com", () => {
+  for (const path of ["how-i-work", "catalog", "work", "book"]) {
     assert(html.includes(`href="https://antonshubin.com/${path}"`), `no link to /${path}`)
   }
+})
+
+/** The `href` and text of every link to antonshubin.com's booking page in `page`. */
+function bookingLinks(page: string): string[] {
+  return [
+    ...page.matchAll(/<a\s[^>]*href="https:\/\/antonshubin\.com\/book[^"]*"[^>]*>(.*?)<\/a>/gs),
+  ]
+    .map((m) => m[1].trim())
+}
+
+Deno.test("asks once, in antonshubin.com's wording, and links no retired URL", () => {
+  // antonshubin.com retired /contact-me for /book; its BOOK_LABEL is this exact text.
+  assert(!html.includes("/contact-me"), "a link still targets /contact-me")
+  assertEquals(bookingLinks(html), ["Book a free 30-minute call"])
+})
+
+/** Every CSS rule in a page's `<style>` blocks, as selector and declarations. */
+function cssRules(page: string): { selector: string; body: string }[] {
+  const css = [...page.matchAll(/<style>(.*?)<\/style>/gs)].map((m) => m[1]).join("\n")
+    .replace(/\/\*.*?\*\//gs, "")
+  return [...css.matchAll(/([^{}]+)\{([^{}]*)\}/g)]
+    .map((m) => ({ selector: m[1].trim(), body: m[2] }))
+}
+
+for (const file of ["index.html", "404.html"]) {
+  Deno.test(`${file}: only the Book button wears the accent`, async () => {
+    const page = await Deno.readTextFile(new URL(file, root))
+    // :root only defines the tokens; every other rule that uses one paints with it.
+    const accented = cssRules(page)
+      .filter((rule) => rule.selector !== ":root")
+      .filter((rule) => /var\(--accent|#f97316|#fb923c/i.test(rule.body))
+      .map((rule) => rule.selector)
+    assertEquals(accented, [".button.primary", ".button.primary:hover"])
+  })
+
+  Deno.test(`${file}: buttons have 8px corners and cards 12px`, async () => {
+    const page = await Deno.readTextFile(new URL(file, root))
+    const rules = cssRules(page)
+    const radius = (selector: string) => {
+      const value = rules.find((rule) => rule.selector === selector)?.body
+        .match(/border-radius:\s*([^;]+);/)?.[1]
+      const token = value?.match(/^var\((--[\w-]+)\)$/)?.[1]
+      return token
+        ? rules.find((rule) => rule.selector === ":root")?.body
+          .match(new RegExp(`${token}:\\s*([^;]+);`))?.[1]
+        : value
+    }
+    assertEquals(radius(".button"), "8px")
+    if (file === "index.html") {
+      for (const card of [".cards a", ".details", ".hero img"]) assertEquals(radius(card), "12px")
+    }
+  })
+}
+
+Deno.test("mistyped URLs get a 404 page that links home and to booking", async () => {
+  const page = await Deno.readTextFile(new URL("404.html", root))
+  assertMatch(page, /<h1>This page does not exist\.<\/h1>/)
+  assertMatch(page, /<a\s[^>]*href="\/"/)
+  assertEquals(bookingLinks(page), ["Book a free 30-minute call"])
+  // No script: the CSP needs nothing new and the page counts no visit.
+  assert(!page.includes("<script"), "404.html loads a script")
+  const nginx = await Deno.readTextFile(new URL("../nginx.conf", import.meta.url))
+  assertMatch(nginx, /^\s*error_page 404 \/404\.html;$/m)
 })
 
 Deno.test("makes no price, refund or team claim that could drift from antonshubin.com", () => {

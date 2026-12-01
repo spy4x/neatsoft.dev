@@ -35,5 +35,3 @@ without asking (see README "Deploy").
 
 `deno task lighthouse` (CI step `lighthouse`) measures `site/` against the Lighthouse budget of the
 global agent rules; its settings are in `scripts/lighthouse/lighthouserc.json`.
-
-The first deploy replaces the old `neatsoft-landing` container: README "Moving off the old site".

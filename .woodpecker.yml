@@ -4,6 +4,11 @@ when:
   - event: [push, pull_request]
     branch: main
 
+# Route `now/<slug>` pull requests to the reserved `!lane=now/` CI lanes; other PRs match
+# general `lane=*` agents, and push/tag/cron events leave CI_COMMIT_SOURCE_BRANCH empty.
+labels:
+  lane: "${CI_COMMIT_SOURCE_BRANCH:0:4}"
+
 steps:
   # The Lighthouse budget ("Design gate" in the global agent rules), scripts/lighthouse/run.sh. The
   # Playwright image has Node, which Lighthouse CI starts Lighthouse with, and Chromium. Deno is

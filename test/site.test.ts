@@ -96,6 +96,18 @@ Deno.test("sends offers, work and booking to antonshubin.com", () => {
   }
 })
 
+Deno.test("names the products the company runs, each with a link", () => {
+  for (
+    const [name, url] of [
+      ["Pursekin", "https://pursekin.com/"],
+      ["Seed", "https://seedsaas.com/"],
+      ["Issuemill", "https://issuemill.com/"],
+    ]
+  ) {
+    assertMatch(html, new RegExp(`href="${url}">\\s*<strong>${name}</strong>`))
+  }
+})
+
 /** The `href` and text of every link to antonshubin.com's booking page in `page`. */
 function bookingLinks(page: string): string[] {
   return [
